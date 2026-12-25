@@ -19,6 +19,8 @@ interface SongCardProps {
   onRequireAuth: () => void;
   onApply: (song: Song, session: SessionSlot) => Promise<void>;
   onCancel: (session: SessionSlot) => Promise<void>;
+  onJoinWaitlist: (song: Song, session: SessionSlot) => Promise<void>;
+  onLeaveWaitlist: (waitlistId: string) => Promise<void>;
   onEdit: (song: Song) => void;
   onToggleStatus: (song: Song) => Promise<void>;
   onDelete: (song: Song) => Promise<void>;
@@ -37,6 +39,8 @@ export const SongCard: React.FC<SongCardProps> = ({
   onRequireAuth,
   onApply,
   onCancel,
+  onJoinWaitlist,
+  onLeaveWaitlist,
   onEdit,
   onToggleStatus,
   onDelete,
@@ -71,6 +75,32 @@ export const SongCard: React.FC<SongCardProps> = ({
     setBusySessionId(session.id);
     try {
       await onCancel(session);
+    } finally {
+      setBusySessionId(null);
+    }
+  };
+
+  const handleJoinWaitlistClick = async (session: SessionSlot) => {
+    if (!currentUser) {
+      onRequireAuth();
+      return;
+    }
+    setBusySessionId(session.id);
+    try {
+      await onJoinWaitlist(song, session);
+    } finally {
+      setBusySessionId(null);
+    }
+  };
+
+  const handleLeaveWaitlistClick = async (sessionId: string, waitlistId: string) => {
+    if (!currentUser) {
+      onRequireAuth();
+      return;
+    }
+    setBusySessionId(sessionId);
+    try {
+      await onLeaveWaitlist(waitlistId);
     } finally {
       setBusySessionId(null);
     }
@@ -221,11 +251,15 @@ export const SongCard: React.FC<SongCardProps> = ({
             const isTaken = Boolean(session.applicant_id);
             const vocalDup = isVocalSession(session.name, session.allow_duplicate);
             const isBusy = busySessionId === session.id;
+            const waitlist = session.waitlist || [];
+            const myWaitlist = currentUser
+              ? waitlist.find((w) => w.member_id === currentUser.id)
+              : undefined;
 
             return (
               <div
                 key={session.id}
-                className={`flex items-center justify-between rounded-xl border px-3 py-2 text-sm transition ${
+                className={`rounded-xl border px-3 py-2 text-sm transition ${
                   isMine
                     ? 'border-[#4A6B5D]/35 bg-[#4A6B5D]/5'
                     : isTaken
@@ -233,57 +267,86 @@ export const SongCard: React.FC<SongCardProps> = ({
                       : 'border-stone-200 bg-white'
                 }`}
               >
-                <div className="flex min-w-0 items-center gap-2">
-                  <span className="truncate font-medium text-stone-700">{session.name}</span>
-                  {vocalDup && (
-                    <span
-                      title="다른 악기와 중복 지원 가능"
-                      className="inline-flex shrink-0 items-center gap-0.5 rounded border border-amber-200/80 bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-700"
-                    >
-                      <Mic className="h-2.5 w-2.5" />
-                      중복가능
-                    </span>
-                  )}
+                <div className="flex items-center justify-between">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span className="truncate font-medium text-stone-700">{session.name}</span>
+                    {vocalDup && (
+                      <span
+                        title="다른 악기와 중복 지원 가능"
+                        className="inline-flex shrink-0 items-center gap-0.5 rounded border border-amber-200/80 bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-700"
+                      >
+                        <Mic className="h-2.5 w-2.5" />
+                        중복가능
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="ml-2 flex shrink-0 items-center gap-1.5">
+                    {isTaken ? (
+                      <>
+                        <span
+                          className={`inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-xs font-semibold ${
+                            isMine
+                              ? 'bg-[#4A6B5D]/15 text-[#3D594D]'
+                              : 'bg-stone-200/70 text-stone-700'
+                          }`}
+                        >
+                          <UserCheck className="h-3 w-3" />
+                          {session.applicant_name}
+                        </span>
+                        {(isMine || isOwner) && isRecruiting && (
+                          <button
+                            type="button"
+                            onClick={() => handleCancelClick(session)}
+                            disabled={isBusy}
+                            className="rounded-lg border border-stone-200 px-2 py-0.5 text-xs text-stone-500 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50"
+                          >
+                            {isBusy ? '...' : '취소'}
+                          </button>
+                        )}
+                        {!isMine && isRecruiting && (
+                          myWaitlist ? (
+                            <button
+                              type="button"
+                              onClick={() => handleLeaveWaitlistClick(session.id, myWaitlist.id)}
+                              disabled={isBusy}
+                              className="rounded-lg border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700 hover:bg-amber-100 disabled:opacity-50"
+                            >
+                              {isBusy ? '...' : '줄취소'}
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => handleJoinWaitlistClick(session)}
+                              disabled={isBusy}
+                              className="rounded-lg border border-stone-200 bg-white px-2 py-0.5 text-xs font-medium text-stone-600 hover:border-amber-200 hover:bg-amber-50 hover:text-amber-700 disabled:opacity-50"
+                            >
+                              {isBusy ? '...' : '줄서기'}
+                            </button>
+                          )
+                        )}
+                      </>
+                    ) : isRecruiting ? (
+                      <button
+                        type="button"
+                        onClick={() => handleApplyClick(session)}
+                        disabled={isBusy}
+                        className="inline-flex items-center gap-1 rounded-lg bg-[#4A6B5D] px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-[#3D594D] disabled:opacity-50"
+                      >
+                        <UserPlus className="h-3 w-3" />
+                        {isBusy ? '처리중' : '지원하기'}
+                      </button>
+                    ) : (
+                      <span className="text-xs text-stone-400">빈 자리</span>
+                    )}
+                  </div>
                 </div>
 
-                <div className="ml-2 flex shrink-0 items-center gap-2">
-                  {isTaken ? (
-                    <>
-                      <span
-                        className={`inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-xs font-semibold ${
-                          isMine
-                            ? 'bg-[#4A6B5D]/15 text-[#3D594D]'
-                            : 'bg-stone-200/70 text-stone-700'
-                        }`}
-                      >
-                        <UserCheck className="h-3 w-3" />
-                        {session.applicant_name}
-                      </span>
-                      {(isMine || isOwner) && isRecruiting && (
-                        <button
-                          type="button"
-                          onClick={() => handleCancelClick(session)}
-                          disabled={isBusy}
-                          className="rounded-lg border border-stone-200 px-2 py-0.5 text-xs text-stone-500 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50"
-                        >
-                          {isBusy ? '...' : '취소'}
-                        </button>
-                      )}
-                    </>
-                  ) : isRecruiting ? (
-                    <button
-                      type="button"
-                      onClick={() => handleApplyClick(session)}
-                      disabled={isBusy}
-                      className="inline-flex items-center gap-1 rounded-lg bg-[#4A6B5D] px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-[#3D594D] disabled:opacity-50"
-                    >
-                      <UserPlus className="h-3 w-3" />
-                      {isBusy ? '처리중' : '지원하기'}
-                    </button>
-                  ) : (
-                    <span className="text-xs text-stone-400">빈 자리</span>
-                  )}
-                </div>
+                {waitlist.length > 0 && (
+                  <p className="mt-1.5 pl-1 text-xs text-amber-700/90">
+                    ↳ {waitlist.map((w) => w.member_name).join(', ')}님이 줄서있어요
+                  </p>
+                )}
               </div>
             );
           })}

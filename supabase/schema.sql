@@ -35,16 +35,22 @@ create table if not exists public.song_sessions (
 
 create index if not exists idx_song_sessions_song_id on public.song_sessions(song_id);
 
--- 친구들끼리 간편하게 사용하는 용도이므로 anon 키로 읽기/쓰기 허용
-alter table public.members enable row level security;
-alter table public.songs enable row level security;
-alter table public.song_sessions enable row level security;
+-- 4. 세션 줄서기(대기) 테이블
+create table if not exists public.session_waitlist (
+  id uuid primary key default gen_random_uuid(),
+  session_id uuid not null references public.song_sessions(id) on delete cascade,
+  member_id uuid references public.members(id) on delete cascade,
+  member_name text not null,
+  created_at timestamptz not null default now()
+);
 
-create policy "Allow all on members" on public.members
-  for all using (true) with check (true);
+create index if not exists idx_session_waitlist_session_id on public.session_waitlist(session_id);
 
-create policy "Allow all on songs" on public.songs
-  for all using (true) with check (true);
+-- 친구들끼리 간편하게 사용하는 용도이므로 권한 허용
+grant usage on schema public to anon, authenticated;
+grant all on table public.members, public.songs, public.song_sessions, public.session_waitlist to anon, authenticated;
 
-create policy "Allow all on song_sessions" on public.song_sessions
-  for all using (true) with check (true);
+alter table public.members disable row level security;
+alter table public.songs disable row level security;
+alter table public.song_sessions disable row level security;
+alter table public.session_waitlist disable row level security;

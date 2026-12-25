@@ -6,6 +6,14 @@ export interface Member {
   created_at?: string;
 }
 
+export interface WaitlistEntry {
+  id: string;
+  session_id: string;
+  member_id: string | null;
+  member_name: string;
+  created_at: string;
+}
+
 export interface SessionSlot {
   id: string;
   song_id: string;
@@ -14,6 +22,7 @@ export interface SessionSlot {
   sort_order: number;
   applicant_id: string | null;
   applicant_name: string | null;
+  waitlist?: WaitlistEntry[];
 }
 
 export interface Song {

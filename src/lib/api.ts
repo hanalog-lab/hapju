@@ -201,13 +201,21 @@ export async function fetchSongs(): Promise<Song[]> {
 
   const { data, error } = await supabase
     .from('songs')
-    .select('*, song_sessions(*)')
+    .select('*, song_sessions(*, session_waitlist(*))')
     .order('created_at', { ascending: false });
 
   if (error) throw new Error(`곡 목록을 불러오지 못했어요: ${error.message}`);
 
   return (data || []).map((row: Record<string, unknown>) => {
     const rawSessions = (row.song_sessions as SessionSlot[]) || [];
+    const normalizedSessions = [...rawSessions]
+      .sort((a, b) => a.sort_order - b.sort_order)
+      .map((s) => ({
+        ...s,
+        waitlist: [...(s.waitlist || [])].sort(
+          (a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+        ),
+      }));
     return {
       id: row.id as string,
       title: row.title as string,
@@ -218,7 +226,7 @@ export async function fetchSongs(): Promise<Song[]> {
       created_by: (row.created_by as string | null) ?? null,
       created_by_name: row.created_by_name as string,
       created_at: row.created_at as string,
-      sessions: [...rawSessions].sort((a, b) => a.sort_order - b.sort_order),
+      sessions: normalizedSessions,
     };
   });
 }
@@ -498,4 +506,80 @@ export async function cancelSession(sessionId: string): Promise<void> {
     .eq('id', sessionId);
 
   if (error) throw new Error(`지원 취소 실패: ${error.message}`);
+}
+
+export async function joinWaitlist(
+  song: Song,
+  session: SessionSlot,
+  user: Member
+): Promise<void> {
+  if (song.status !== 'recruiting') {
+    throw new Error('이미 합주가 확정된 곡이라 줄서기가 안 돼요.');
+  }
+  if (session.applicant_id === user.id) {
+    throw new Error('이미 본인이 맡고 있는 세션이에요!');
+  }
+  const existing = (session.waitlist || []).find((w) => w.member_id === user.id);
+  if (existing) {
+    throw new Error('이미 이 세션에 줄을 서고 있어요!');
+  }
+
+  if (!isSupabaseConfigured || !supabase) {
+    const songs = loadLocalSongs();
+    const updated = songs.map((item) => {
+      if (item.id !== song.id) return item;
+      return {
+        ...item,
+        sessions: item.sessions.map((s) =>
+          s.id === session.id
+            ? {
+                ...s,
+                waitlist: [
+                  ...(s.waitlist || []),
+                  {
+                    id: generateId(),
+                    session_id: session.id,
+                    member_id: user.id,
+                    member_name: user.name,
+                    created_at: new Date().toISOString(),
+                  },
+                ],
+              }
+            : s
+        ),
+      };
+    });
+    saveLocalSongs(updated);
+    return;
+  }
+
+  const { error } = await supabase.from('session_waitlist').insert({
+    session_id: session.id,
+    member_id: user.id,
+    member_name: user.name,
+  });
+
+  if (error) throw new Error(`줄서기 실패: ${error.message}`);
+}
+
+export async function leaveWaitlist(waitlistId: string): Promise<void> {
+  if (!isSupabaseConfigured || !supabase) {
+    const songs = loadLocalSongs();
+    const updated = songs.map((song) => ({
+      ...song,
+      sessions: song.sessions.map((s) => ({
+        ...s,
+        waitlist: (s.waitlist || []).filter((w) => w.id !== waitlistId),
+      })),
+    }));
+    saveLocalSongs(updated);
+    return;
+  }
+
+  const { error } = await supabase
+    .from('session_waitlist')
+    .delete()
+    .eq('id', waitlistId);
+
+  if (error) throw new Error(`줄서기 취소 실패: ${error.message}`);
 }

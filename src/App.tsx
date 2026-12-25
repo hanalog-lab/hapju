@@ -18,6 +18,8 @@ import {
   createSong,
   deleteSong,
   fetchSongs,
+  joinWaitlist,
+  leaveWaitlist,
   toggleSongStatus,
   updateSong,
 } from './lib/api';
@@ -132,6 +134,30 @@ export default function App() {
       await loadSongs();
     } catch (err) {
       showToast('error', err instanceof Error ? err.message : '취소에 실패했어요.');
+    }
+  };
+
+  const handleJoinWaitlist = async (song: Song, session: SessionSlot) => {
+    if (!currentUser) {
+      setAuthModalOpen(true);
+      return;
+    }
+    try {
+      await joinWaitlist(song, session, currentUser);
+      showToast('success', `"${song.title}" - ${session.name} 줄서기 완료!`);
+      await loadSongs();
+    } catch (err) {
+      showToast('error', err instanceof Error ? err.message : '줄서기에 실패했어요.');
+    }
+  };
+
+  const handleLeaveWaitlist = async (waitlistId: string) => {
+    try {
+      await leaveWaitlist(waitlistId);
+      showToast('success', '줄서기를 취소했어요.');
+      await loadSongs();
+    } catch (err) {
+      showToast('error', err instanceof Error ? err.message : '줄서기 취소에 실패했어요.');
     }
   };
 
@@ -340,6 +366,8 @@ export default function App() {
                 onRequireAuth={() => setAuthModalOpen(true)}
                 onApply={handleApply}
                 onCancel={handleCancel}
+                onJoinWaitlist={handleJoinWaitlist}
+                onLeaveWaitlist={handleLeaveWaitlist}
                 onEdit={handleOpenEditSong}
                 onToggleStatus={handleToggleStatus}
                 onDelete={handleDelete}
