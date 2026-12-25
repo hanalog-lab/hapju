@@ -5,6 +5,7 @@ import {
   Song,
   SongFormInput,
   SongStatus,
+  WaitlistEntry,
 } from '../types';
 import { hashPassword } from './auth';
 import { isSupabaseConfigured, supabase } from './supabase';
@@ -207,15 +208,20 @@ export async function fetchSongs(): Promise<Song[]> {
   if (error) throw new Error(`곡 목록을 불러오지 못했어요: ${error.message}`);
 
   return (data || []).map((row: Record<string, unknown>) => {
-    const rawSessions = (row.song_sessions as SessionSlot[]) || [];
-    const normalizedSessions = [...rawSessions]
+    const rawSessions = (row.song_sessions as (SessionSlot & {
+      session_waitlist?: WaitlistEntry[];
+    })[]) || [];
+    const normalizedSessions: SessionSlot[] = [...rawSessions]
       .sort((a, b) => a.sort_order - b.sort_order)
-      .map((s) => ({
-        ...s,
-        waitlist: [...(s.waitlist || [])].sort(
-          (a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
-        ),
-      }));
+      .map((s) => {
+        const rawWaitlist = s.session_waitlist || s.waitlist || [];
+        return {
+          ...s,
+          waitlist: [...rawWaitlist].sort(
+            (a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+          ),
+        };
+      });
     return {
       id: row.id as string,
       title: row.title as string,
