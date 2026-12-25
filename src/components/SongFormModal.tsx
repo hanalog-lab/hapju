@@ -124,16 +124,16 @@ export const SongFormModal: React.FC<SongFormModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-      <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/35 p-4 backdrop-blur-[2px]">
+      <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-stone-200 bg-white p-6 shadow-xl">
         <div className="mb-5 flex items-center justify-between">
-          <h2 className="text-xl font-bold text-white">
+          <h2 className="text-xl font-bold text-stone-800">
             {editingSong ? '합주곡 수정하기' : '새 합주곡 추가하기'}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+            className="rounded-lg p-1.5 text-stone-400 hover:bg-stone-100 hover:text-stone-700"
           >
             <X className="h-5 w-5" />
           </button>
@@ -142,21 +142,21 @@ export const SongFormModal: React.FC<SongFormModalProps> = ({
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-300">
-                곡 제목 <span className="text-rose-400">*</span>
+              <label className="mb-1.5 block text-sm font-medium text-stone-700">
+                곡 제목 <span className="text-rose-500">*</span>
               </label>
               <input
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="예: 한 페이지가 될 수 있게"
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="w-full rounded-xl border border-stone-200 bg-stone-50/70 px-3.5 py-2.5 text-sm text-stone-800 placeholder-stone-400 focus:border-stone-400 focus:bg-white focus:outline-none"
                 required
               />
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-300">
+              <label className="mb-1.5 block text-sm font-medium text-stone-700">
                 아티스트
               </label>
               <input
@@ -164,14 +164,14 @@ export const SongFormModal: React.FC<SongFormModalProps> = ({
                 value={artist}
                 onChange={(e) => setArtist(e.target.value)}
                 placeholder="예: DAY6"
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="w-full rounded-xl border border-stone-200 bg-stone-50/70 px-3.5 py-2.5 text-sm text-stone-800 placeholder-stone-400 focus:border-stone-400 focus:bg-white focus:outline-none"
               />
             </div>
           </div>
 
           <div>
-            <label className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-slate-300">
-              <Youtube className="h-4 w-4 text-rose-400" />
+            <label className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-stone-700">
+              <Youtube className="h-4 w-4 text-rose-500" />
               유튜브 / 참고 음원 링크
             </label>
             <input
@@ -179,12 +179,12 @@ export const SongFormModal: React.FC<SongFormModalProps> = ({
               value={youtubeUrl}
               onChange={(e) => setYoutubeUrl(e.target.value)}
               placeholder="https://www.youtube.com/watch?v=..."
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              className="w-full rounded-xl border border-stone-200 bg-stone-50/70 px-3.5 py-2.5 text-sm text-stone-800 placeholder-stone-400 focus:border-stone-400 focus:bg-white focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-slate-300">
+            <label className="mb-1.5 block text-sm font-medium text-stone-700">
               한줄 메모 (키, 난이도, 참고사항 등)
             </label>
             <input
@@ -192,18 +192,16 @@ export const SongFormModal: React.FC<SongFormModalProps> = ({
               value={memo}
               onChange={(e) => setMemo(e.target.value)}
               placeholder="예: 원키로 진행, 기타2는 세컨드 리프 위주"
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              className="w-full rounded-xl border border-stone-200 bg-stone-50/70 px-3.5 py-2.5 text-sm text-stone-800 placeholder-stone-400 focus:border-stone-400 focus:bg-white focus:outline-none"
             />
           </div>
 
-          <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
-            <div className="mb-2 flex items-center justify-between">
-              <div>
-                <h3 className="text-sm font-semibold text-white">필요한 세션 설정</h3>
-                <p className="text-xs text-slate-400">
-                  이름을 직접 고치거나 빼고 더할 수 있어요. 보컬은 다른 악기와 중복 지원됩니다.
-                </p>
-              </div>
+          <div className="rounded-xl border border-stone-200 bg-stone-50/70 p-4">
+            <div className="mb-2">
+              <h3 className="text-sm font-semibold text-stone-800">필요한 세션 설정</h3>
+              <p className="text-xs text-stone-500">
+                이름을 직접 고치거나 빼고 더할 수 있어요. 보컬은 다른 악기와 중복 지원됩니다.
+              </p>
             </div>
 
             <div className="mb-3 flex flex-wrap gap-1.5">
@@ -212,7 +210,7 @@ export const SongFormModal: React.FC<SongFormModalProps> = ({
                   key={preset.name}
                   type="button"
                   onClick={() => handleAddSession(preset)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-xs font-medium text-slate-200 hover:border-indigo-500 hover:bg-slate-800"
+                  className="inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-white px-2.5 py-1 text-xs font-medium text-stone-700 hover:border-stone-400 hover:bg-stone-50"
                 >
                   <Plus className="h-3 w-3" />
                   {preset.name}
@@ -221,7 +219,7 @@ export const SongFormModal: React.FC<SongFormModalProps> = ({
               <button
                 type="button"
                 onClick={() => handleAddSession()}
-                className="inline-flex items-center gap-1 rounded-lg border border-indigo-500/40 bg-indigo-500/10 px-2.5 py-1 text-xs font-medium text-indigo-300 hover:bg-indigo-500/20"
+                className="inline-flex items-center gap-1 rounded-lg border border-[#4A6B5D]/30 bg-[#4A6B5D]/10 px-2.5 py-1 text-xs font-medium text-[#3D594D] hover:bg-[#4A6B5D]/15"
               >
                 <Plus className="h-3 w-3" />
                 직접 추가
@@ -232,18 +230,18 @@ export const SongFormModal: React.FC<SongFormModalProps> = ({
               {sessions.map((session, idx) => (
                 <div
                   key={session.id || `new-${idx}`}
-                  className="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900 px-3 py-2"
+                  className="flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-3 py-2"
                 >
                   <input
                     type="text"
                     value={session.name}
                     onChange={(e) => handleSessionNameChange(idx, e.target.value)}
                     placeholder="세션명 (예: 퍼커션)"
-                    className="min-w-0 flex-1 bg-transparent text-sm text-white placeholder-slate-500 focus:outline-none"
+                    className="min-w-0 flex-1 bg-transparent text-sm text-stone-800 placeholder-stone-400 focus:outline-none"
                   />
 
                   {session.applicant_name && (
-                    <span className="shrink-0 rounded-md bg-emerald-500/15 px-2 py-0.5 text-xs text-emerald-300">
+                    <span className="shrink-0 rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">
                       지원: {session.applicant_name}
                     </span>
                   )}
@@ -252,10 +250,10 @@ export const SongFormModal: React.FC<SongFormModalProps> = ({
                     type="button"
                     onClick={() => handleToggleDuplicate(idx)}
                     title="다른 악기와 중복 지원 가능 여부"
-                    className={`inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium transition ${
+                    className={`inline-flex shrink-0 items-center gap-1 rounded-lg border px-2 py-1 text-xs font-medium transition ${
                       session.allow_duplicate
-                        ? 'bg-amber-500/20 text-amber-300 ring-1 ring-amber-500/40'
-                        : 'bg-slate-800 text-slate-400 hover:text-slate-200'
+                        ? 'border-amber-200 bg-amber-50 text-amber-700'
+                        : 'border-stone-200 bg-stone-50 text-stone-500 hover:text-stone-700'
                     }`}
                   >
                     <Mic className="h-3 w-3" />
@@ -265,7 +263,7 @@ export const SongFormModal: React.FC<SongFormModalProps> = ({
                   <button
                     type="button"
                     onClick={() => handleRemoveSession(idx)}
-                    className="shrink-0 rounded-lg p-1 text-slate-400 hover:bg-rose-500/15 hover:text-rose-400"
+                    className="shrink-0 rounded-lg p-1 text-stone-400 hover:bg-rose-50 hover:text-rose-600"
                     title="세션 삭제"
                   >
                     <Trash2 className="h-4 w-4" />
@@ -274,7 +272,7 @@ export const SongFormModal: React.FC<SongFormModalProps> = ({
               ))}
 
               {sessions.length === 0 && (
-                <p className="py-3 text-center text-xs text-slate-500">
+                <p className="py-3 text-center text-xs text-stone-400">
                   위 버튼을 눌러 필요한 세션을 추가해주세요.
                 </p>
               )}
@@ -282,7 +280,7 @@ export const SongFormModal: React.FC<SongFormModalProps> = ({
           </div>
 
           {error && (
-            <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-sm text-rose-300">
+            <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700">
               {error}
             </div>
           )}
@@ -291,14 +289,14 @@ export const SongFormModal: React.FC<SongFormModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-300 hover:bg-slate-800"
+              className="rounded-xl border border-stone-200 px-4 py-2.5 text-sm font-medium text-stone-600 hover:bg-stone-50"
             >
               취소
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-500 disabled:opacity-50"
+              className="rounded-xl bg-[#4A6B5D] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#3D594D] disabled:opacity-50"
             >
               {submitting ? '저장 중...' : editingSong ? '수정 완료' : '모집 시작하기'}
             </button>
